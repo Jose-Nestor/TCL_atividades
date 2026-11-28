@@ -1,6 +1,3 @@
-# input clk, m, rst;
-# output [15:0] count;
-
 #!/usr/bin/tclsh
 
 set arquivo [open "contador_netlist.v" r]
@@ -12,26 +9,35 @@ while {[gets $arquivo linha] >= 0} {
 
     set linha [string trim $linha]
 
-    if {[string match "input *" $linha]} {
-        
-        # Adicionar na lista inputs
+    if {[regexp {^input\s+(.+);} $linha _ pinos]} {
 
-    } elseif {[string match "output *" $linha]} {
+        foreach pino [split $pinos ","] {
+            lappend inputs [string trim $pino]
+        }
 
-        # Extrair nome
-        # Adicionar na lista outputs
+    } elseif {[regexp {^output\s+\[(\d+):(\d+)\]\s+(\w+);} $linha _ msb lsb nome]} {
 
+        for {set i $lsb} {$i <= $msb} {incr i} {
+            lappend outputs [format {%s[%d]} $nome $i]
+        }
+
+    } elseif {[regexp {^output\s+(.+);} $linha _ pinos]} {
+
+        foreach pino [split $pinos ","] {
+            lappend outputs [string trim $pino]
+        }
     }
 }
 
 close $arquivo
 
-# Imprimir lista de entradas
+set total_inputs [llength $inputs]
+set total_outputs [llength $outputs]
+set total [expr {$total_inputs + $total_outputs}]
 
-# Imprimir lista de saidas
+puts "Entradas: $inputs"
+puts "Saidas: $outputs"
 
-# Imprimir quantidade de entradas
-
-# Imprimir quantidade de saidas
-
-# Imprimir quantidade total
+puts "Quantidade de entradas: $total_inputs"
+puts "Quantidade de saidas: $total_outputs"
+puts "Quantidade total: $total"
